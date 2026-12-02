@@ -1,0 +1,16 @@
+{
+  "name": "谐音梗大师",
+  "short_name": "谐音梗",
+  "description": "看图猜谐音，50关三档难度",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5ecd9",
+  "theme_color": "#f5ecd9",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

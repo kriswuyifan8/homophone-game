@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f5ecd9">
+<title>谐音梗大师</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--paper:#f5ecd9;--card:#fffaf0;--ink:#5c4033;--ink2:#8a6d5a;--red:#d64537;--green:#5a9e6f;--gold:#e0a43c;--tape:#e8d9b5;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC",sans-serif;background:var(--paper);color:var(--ink);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+#wrapper{position:fixed;inset:0;display:flex;flex-direction:column;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.on{display:flex;}
+/* 首页 */
+#home{align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;}
+#home .logo-emoji{font-size:72px;line-height:1;filter:drop-shadow(0 6px 0 rgba(92,64,51,.15));}
+#home h1{font-size:44px;letter-spacing:6px;font-weight:900;}
+#home .sub{color:var(--ink2);font-size:15px;letter-spacing:2px;}
+.btn{border:none;cursor:pointer;font-family:inherit;color:#fff;background:var(--red);border-radius:18px;padding:16px 40px;font-size:19px;font-weight:700;box-shadow:0 5px 0 #b03a2e,0 10px 18px rgba(92,64,51,.25);transition:transform .06s;}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b03a2e;}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 #d8c9a5,0 8px 14px rgba(92,64,51,.15);border:2px solid #e5d5b3;}
+.btn.small{padding:9px 18px;font-size:14px;border-radius:12px;box-shadow:0 3px 0 #b03a2e;}
+.stats{display:flex;gap:14px;color:var(--ink2);font-size:13px;}
+.stats b{color:var(--ink);font-size:17px;}
+/* 顶栏 */
+#topbar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;}
+#topbar .bk{width:40px;height:40px;border-radius:12px;background:#fff;border:2px solid #e5d5b3;font-size:18px;color:var(--ink);cursor:pointer;flex:none;}
+#topbar .meta{flex:1;min-width:0;}
+#topbar .lv{font-size:13px;color:var(--ink2);}
+#topbar .bar{height:8px;border-radius:6px;background:#e5d5b3;margin-top:5px;overflow:hidden;}
+#topbar .bar i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .3s;}
+#topbar .hp{display:flex;gap:3px;flex:none;font-size:17px;}
+#topbar .tools{flex:none;display:flex;gap:8px;}
+#topbar .tools button{width:40px;height:40px;border-radius:12px;background:#fff;border:2px solid #e5d5b3;font-size:17px;cursor:pointer;color:var(--ink);}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;color:#fff;margin-right:6px;}
+.badge.b1{background:#5a9e6f;}.badge.b2{background:#e0a43c;}.badge.b3{background:#d64537;}
+/* 游戏区 */
+#play{align-items:center;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);gap:12px;overflow-y:auto;}
+#stage{position:relative;width:100%;max-width:640px;flex:none;}
+#illu{width:100%;height:min(38vh,340px);background:var(--card);border-radius:24px;border:3px solid #e5d5b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 24px rgba(92,64,51,.12);position:relative;}
+#illu::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-3deg);width:110px;height:24px;background:rgba(232,217,181,.85);border-radius:3px;}
+#bigemoji{font-size:min(26vh,150px);line-height:1.15;filter:drop-shadow(0 8px 10px rgba(92,64,51,.2));}
+#hintcard{margin-top:12px;background:var(--card);border-radius:16px;border:2px dashed #d8c9a5;padding:12px 16px;width:100%;text-align:center;font-size:15px;color:var(--ink);line-height:1.5;}
+#hintcard b{color:var(--red);}
+#timer{font-size:13px;color:var(--ink2);text-align:center;}
+#timer .t{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+#slots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:56px;}
+.slot{width:52px;height:56px;border-radius:12px;border:2px dashed #cbb98f;background:#fdf6e3;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);}
+.slot.filled{border:2px solid #cbb98f;background:#fff;cursor:pointer;}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:480px;margin-top:8px;}
+.tile{height:58px;border-radius:14px;background:#fff;border:2px solid #e5d5b3;box-shadow:0 4px 0 #e0d0aa;font-size:24px;font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .05s;}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #e0d0aa;}
+.tile.used{opacity:.25;pointer-events:none;transform:scale(.9);}
+.toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) scale(.8);background:rgba(92,64,51,.92);color:#fff;padding:18px 34px;border-radius:18px;font-size:22px;font-weight:800;opacity:0;pointer-events:none;transition:all .18s;z-index:60;text-align:center;line-height:1.6;max-width:86vw;}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+/* 弹层 */
+#modal{position:fixed;inset:0;background:rgba(92,64,51,.4);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;}
+#modal.on{display:flex;}
+#mcard{background:var(--card);border-radius:24px;padding:26px 22px;max-width:400px;width:100%;text-align:center;border:3px solid #e5d5b3;box-shadow:0 18px 40px rgba(0,0,0,.2);}
+#mcard .em{font-size:56px;}
+#mcard h2{font-size:24px;margin:8px 0 4px;}
+#mcard .pun{color:var(--ink2);font-size:14px;line-height:1.7;margin-bottom:14px;}
+#mcard .pun b{color:var(--red);}
+#mcard .btn{margin-top:6px;}
+/* 地图 */
+#map{overflow-y:auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 20px);}
+#map h2{text-align:center;font-size:22px;margin:8px 0 4px;}
+#map .sub{text-align:center;color:var(--ink2);font-size:13px;margin-bottom:14px;}
+.tier{margin-bottom:18px;}
+.tier .th{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.tier .th .nm{font-weight:800;font-size:16px;}
+.tier .th .ds{color:var(--ink2);font-size:12px;flex:1;}
+.lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.lv{aspect-ratio:1;border-radius:14px;background:#fff;border:2px solid #e5d5b3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;gap:2px;}
+.lv .e{font-size:22px;}
+.lv.done{background:#e8f4ec;border-color:#b7dcc4;color:#3f7a52;}
+.lv.lock{background:#eee3c8;border-color:#d8c9a5;color:#b3a276;pointer-events:none;}
+.lv.now{border-color:var(--red);box-shadow:0 0 0 3px rgba(214,69,55,.2);}
+/* BGM 按钮 */
+#bgmbtn{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #e5d5b3;font-size:20px;z-index:40;cursor:pointer;}
+#bgmbtn.off{opacity:.45;}
+@media(min-width:900px){#wrapper{position:static;} body{overflow:auto;} #stage{max-width:760px;} #illu{height:340px;} }
+</style>
+</head>
+<body>
+<div id="wrapper">
+<div id="home" class="screen on">
+  <div class="logo-emoji">🦆</div>
+  <h1>谐音梗大师</h1>
+  <div class="sub">看图猜谐音 · 50 关 · 三档难度</div>
+  <div class="stats"><div>已通关 <b id="st-done">0</b>/50</div><div>最高分 <b id="st-best">0</b></div></div>
+  <button class="btn" id="btn-start">继续挑战</button>
+  <button class="btn ghost" id="btn-map">关卡地图</button>
+</div>
+<div id="play" class="screen">
+  <div id="topbar">
+    <button class="bk" id="btn-back">←</button>
+    <div class="meta">
+      <div class="lv"><span id="lv-line"></span></div>
+      <div class="bar"><i id="bar-i"></i></div>
+    </div>
+    <div class="hp" id="hp"></div>
+    <div class="tools"><button id="btn-hint" title="提示">💡</button><button id="btn-time" title="加时">⏱</button></div>
+  </div>
+  <div id="stage">
+    <div id="illu"><div id="bigemoji">🦆</div><div id="timer"><span class="t" id="t-num">75</span> 秒</div></div>
+    <div id="hintcard"></div>
+    <div id="slots"></div>
+    <div id="tiles"></div>
+  </div>
+</div>
+<div id="map" class="screen">
+  <h2>关卡地图</h2>
+  <div class="sub">通关解锁下一关 · 进度自动保存</div>
+  <div id="tiers"></div>
+</div>
+<button id="bgmbtn">🎵</button>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modal"><div id="mcard">
+  <div class="em" id="m-em">🎉</div>
+  <h2 id="m-title"></h2>
+  <div class="pun" id="m-pun"></div>
+  <button class="btn" id="m-btn">下一关</button>
+</div></div>
+<script>
+// 题库：50 题，与线上版同一套答案集；diff:1入门(75s) 2进阶(60s) 3高手(50s)
+// e=谜面emoji  q=提示  a=答案  why=谐音解释
+const LEVELS = [
+// ===== 入门 1-18 =====
+{d:1,e:"🦆",q:"一声亲切的肯定（2字）",a:"好鸭",why:"鸭＝呀，「好鸭」谐音「好呀」，好呀好呀～"},
+{d:1,e:"🦐💬",q:"甲壳动物开口了（2字）",a:"虾说",why:"虾＝瞎，「虾说」谐音「瞎说」，不许瞎说"},
+{d:1,e:"🍌😰",q:"香蕉的焦虑（2字）",a:"蕉虑",why:"蕉＝焦，「蕉虑」谐音「焦虑」，蕉虑了个蕉虑"},
+{d:1,e:"🦭🖼️",q:"海豹被贴在墙上（2字）",a:"海报",why:"豹＝报，海豹上了墙，就成了「海报」"},
+{d:1,e:"🦆🍐",q:"头顶一个梨（2字）",a:"鸭梨",why:"鸭梨谐音「压力」，头顶鸭梨，压力好大"},
+{d:1,e:"🐱🥧",q:"猫咪的点心（2字）",a:"猫饼",why:"猫饼谐音「毛病」，你有猫饼呀"},
+{d:1,e:"🧀📚",q:"很有学问的奶制品（2字）",a:"芝士",why:"芝士谐音「知识」，多学点芝士"},
+{d:1,e:"🧋",q:"奶茶里的圆家伙（2字）",a:"珍珠",why:"珍＝真、珠＝猪，「珍珠」谐音「真猪」，真猪奶茶"},
+{d:1,e:"🍋💪",q:"你也太猛了吧（2字）",a:"柠檬",why:"柠≈您、檬≈猛，「柠檬」谐音「您猛」，您可真猛"},
+{d:1,e:"🥭🏃",q:"忙过这一阵就好了（2字）",a:"芒果",why:"芒＝忙、果＝过，「芒果」谐音「忙过」，忙过就好"},
+{d:1,e:"🍈🐺",q:"东郭先生救的动物（2字）",a:"冬瓜",why:"冬＝东、瓜≈郭，「冬瓜」谐音「东郭」，东郭先生与狼"},
+{d:1,e:"🐌🚗",q:"蜗牛开车，我好牛（2字）",a:"蜗牛",why:"蜗≈我、牛＝牛，「蜗牛」谐音「我牛」，蜗牛开车就是我牛"},
+{d:1,e:"🥔😄",q:"又土又逗的家伙（2字）",a:"土豆",why:"土＝土味、豆＝逗，「土豆」又土又逗，土到极致就是萌"},
+{d:1,e:"🍍💔",q:"外表带刺内心易碎（2字）",a:"菠萝",why:"菠≈玻、萝≈璃，「菠萝」谐音「玻璃」，一颗玻璃心"},
+{d:1,e:"🍤👻",q:"吓死个人（2字）",a:"虾仁",why:"虾＝吓、仁＝人，「虾仁」谐音「吓人」，太吓人了"},
+{d:1,e:"🦟🌀",q:"闻着香味找过去（2字）",a:"蚊香",why:"蚊＝闻、香＝香，「蚊香」谐音「闻香」，闻香而来"},
+{d:1,e:"🦞🚫👂",q:"听不见也看不见（2字）",a:"龙虾",why:"龙＝聋、虾＝瞎，「龙虾」谐音「聋瞎」，又聋又瞎"},
+{d:1,e:"🌱😂",q:"逗得你笑出声（2字）",a:"豆芽",why:"豆＝逗、芽≈呀，「豆芽」谐音「逗呀」，逗呀逗呀"},
+// ===== 进阶 19-35 =====
+{d:2,e:"🥟😴",q:"该去见周公了（2字）",a:"水饺",why:"水饺谐音「睡觉」，不早了，该水饺了"},
+{d:2,e:"🥜🎉",q:"好事情即将发生（2字）",a:"花生",why:"花≈发、生＝生，「花生」谐音「发生」，好事花生"},
+{d:2,e:"🍒😌",q:"冷静，保持冷静（2字）",a:"荔枝",why:"荔枝谐音「理智」，遇事要保持荔枝"},
+{d:2,e:"🍈🚶",q:"舍不得离开（2字）",a:"榴莲",why:"榴莲谐音「流连」，榴莲忘返"},
+{d:2,e:"🦊🧊",q:"狐狸踩到冰面（2字）",a:"狡猾",why:"狡＝脚、猾＝滑，「狡猾」谐音「脚滑」，狐狸脚滑了"},
+{d:2,e:"🐳😲",q:"大鱼被震惊（2字）",a:"鲸呆",why:"鲸＝惊、呆＝呆，「鲸呆」谐音「惊呆」，被惊到了"},
+{d:2,e:"🌶️🛌",q:"吃完火锅躺平（3字）",a:"麻辣躺",why:"躺≈烫，「麻辣躺」谐音「麻辣烫」，吃完就躺"},
+{d:2,e:"🐜🎶",q:"洗脑神曲：蚂蚁呀嘿（2字）",a:"蚂蚁",why:"蚂≈妈、蚁≈呀，「蚂蚁」谐音「妈呀」，妈呀~嘿！"},
+{d:2,e:"🐿️📉",q:"游戏里疯狂送人头（2字）",a:"松鼠",why:"松≈送、鼠≈数，「松鼠」谐音「送数」，一直送数据"},
+{d:2,e:"🥥🥛😵",q:"喝太快噎住了（2字）",a:"椰奶",why:"椰＝噎、奶＝奶，「椰奶」谐音「噎奶」，慢点喝"},
+{d:2,e:"🥤🤧",q:"感冒了一直咳嗽（2字）",a:"可乐",why:"可＝咳、乐＝了，「可乐」谐音「咳了」，咳了好多天"},
+{d:2,e:"🥧🧘",q:"遇事不要慌（2字）",a:"蛋挞",why:"蛋＝淡、挞≈定，「蛋挞」谐音「淡定」，先吃个蛋挞"},
+{d:2,e:"🍦😭",q:"被寒冷欺负了（3字）",a:"冰淇淋",why:"淇≈欺、淋≈凌，「冰淇淋」谐音「冰欺凌」，被冰欺负了"},
+{d:2,e:"🍩❤️",q:"天天被圈粉（3字）",a:"甜甜圈",why:"甜≈天，「甜甜圈」谐音「天天圈」，天天被圈粉"},
+{d:2,e:"🍞🐢",q:"凡事慢半拍（2字）",a:"馒头",why:"馒＝慢、头＝头，「馒头」谐音「慢头」，干什么都慢半拍"},
+{d:2,e:"🦎🛡️",q:"求大神保护（2字）",a:"壁虎",why:"壁＝庇、虎≈护，「壁虎」谐音「庇护」，求庇护"},
+{d:2,e:"🍮🤯",q:"心神不宁坐不住（2字）",a:"布丁",why:"布＝不、丁＝定，「布丁」谐音「不定」，心神不定"},
+// ===== 高手 36-50 =====
+{d:3,e:"🐔❄️😱",q:"激动到发抖（2字）",a:"鸡冻",why:"鸡＝激、冻＝动，「鸡冻」谐音「激动」，鸡冻了！"},
+{d:3,e:"🌰💪🏆",q:"夸人很强（2字）",a:"栗害",why:"栗＝厉、害＝害，「栗害」谐音「厉害」，好栗害"},
+{d:3,e:"🐮😭💧",q:"牛哭得满脸是泪（4字）",a:"内牛满面",why:"内≈泪、牛≈流，「内牛满面」谐音「泪流满面」"},
+{d:3,e:"🫐🍄💔",q:"广西口音：难受想哭（4字）",a:"蓝瘦香菇",why:"蓝瘦＝难受、香菇＝想哭，「蓝瘦香菇」是方言谐音经典"},
+{d:3,e:"🌧️👧🍉🚫",q:"这件事与你无关（4字）",a:"雨女无瓜",why:"雨＝与、女＝你、无＝无、瓜＝关，「雨女无瓜」谐音「与你无关」"},
+{d:3,e:"🦪😤💥",q:"蚌壳快要撑不住了（4字）",a:"蚌埠住了",why:"蚌埠＝绷不(住)，安徽地名谐音「绷不住了」"},
+{d:3,e:"🦆🍐⛰️",q:"压力大到像山（4字）",a:"鸭梨山大",why:"鸭梨＝压力、山＝山，「鸭梨山大」谐音「压力山大」"},
+{d:3,e:"🧄💪😏",q:"承认对方很牛（3字）",a:"蒜你狠",why:"蒜＝算，「蒜你狠」谐音「算你狠」"},
+{d:3,e:"🫘🤹",q:"逗你开心一下（3字）",a:"豆你玩",why:"豆＝逗，「豆你玩」谐音「逗你玩」"},
+{d:3,e:"🫚♟️",q:"象棋里被将军了（3字）",a:"姜你军",why:"姜＝将，「姜你军」谐音「将你军」"},
+{d:3,e:"🍎❓😤",q:"不服气地质问（3字）",a:"苹什么",why:"苹＝凭，「苹什么」谐音「凭什么」"},
+{d:3,e:"👟🛡️🎯",q:"完美得没有破绽（4字）",a:"无鞋可击",why:"鞋＝懈，「无鞋可击」谐音「无懈可击」"},
+{d:3,e:"💊🏃❓",q:"为何放弃治疗（3字）",a:"何弃疗",why:"「何弃疗」＝为何放弃治疗，网络经典质问"},
+{d:3,e:"🏙️🎪😎",q:"城里人真会玩（3字）",a:"城会玩",why:"「城会玩」＝你们城里人真会玩"},
+{d:3,e:"🤝😳",q:"我和小伙伴都惊呆了（3字）",a:"我伙呆",why:"「我伙呆」＝我和我的小伙伴都惊呆了"}];
+
+// 游戏逻辑：拼字答题 + 生命/限时 + 提示/加时 + 地图 + BGM(WebAudio)
+const TIER = {1:{nm:"入门",time:75},2:{nm:"进阶",time:60},3:{nm:"高手",time:50}};
+const TIER_ORDER=[1,2,3];
+const $=s=>document.querySelector(s);
+const S = JSON.parse(localStorage.getItem("punned") || "{}");
+if(!S.done) S.done=[];           // 已通关关卡索引
+if(!S.best) S.best=0;
+if(!S.sound) S.sound=true;
+let cur=0,hp=3,timer=null,left=0,answered=false;
+
+function save(){localStorage.setItem("punned",JSON.stringify(S));}
+
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");}
+
+function homeRefresh(){
+  $("#st-done").textContent=S.done.length;
+  $("#st-best").textContent=S.best;
+  const next=S.done.length>=LEVELS.length?LEVELS.length-1:S.done.length;
+  $("#btn-start").textContent = S.done.length?"继续挑战 · 第"+(next+1)+"关":"开始游戏";
+}
+
+function toast(t){const x=$("#toast");x.textContent=t;x.classList.add("on");setTimeout(()=>x.classList.remove("on"),900);}
+
+function loadLevel(i){
+  cur=i;const L=LEVELS[i];hp=3;answered=false;
+  const tier=TIER[L.d];
+  $("#lv-line").innerHTML=`<span class="badge b${L.d}">${tier.nm}</span>第 ${i+1}/${LEVELS.length} 关`;
+  $("#bar-i").style.width=((S.done.length)/LEVELS.length*100)+"%";
+  $("#bigemoji").textContent=L.e;
+  $("#hintcard").innerHTML=L.q;
+  left=tier.time;
+  $("#t-num").textContent=left;
+  renderHP();renderSlots();renderTiles();
+  $("#btn-hint").disabled=false;
+  clearInterval(timer);
+  timer=setInterval(()=>{left--;$("#t-num").textContent=left;
+    if(left<=10)$("#t-num").style.color="var(--red)";else $("#t-num").style.color="";
+    if(left<=0){clearInterval(timer);fail("时间到！");}},1000);
+}
+
+function renderHP(){$("#hp").innerHTML="❤️".repeat(hp)+"🖤".repeat(3-hp);}
+
+function renderSlots(){
+  const L=LEVELS[cur];$("#slots").innerHTML="";
+  L.a.split("").forEach((ch,idx)=>{
+    const d=document.createElement("div");d.className="slot";d.dataset.i=idx;
+    d.onclick=()=>{ if(!d.classList.contains("filled"))return;
+      const t=$("#tiles").querySelector(`[data-s='${d.dataset.s}']`);
+      if(t){t.classList.remove("used");}
+      d.classList.remove("filled");d.textContent="";delete d.dataset.s;};
+    $("#slots").appendChild(d);});
+}
+
+function renderTiles(){
+  const L=LEVELS[cur];
+  const chars=[...L.a];
+  const decoys="的一是了我有在和他人就发财不没过大文化画个说吧哦呀啊嗯呢哈".split("").filter(c=>!chars.includes(c));
+  while(chars.length<8){chars.push(decoys[Math.floor(Math.random()*decoys.length)]);}
+  // 打乱
+  const arr=chars.map((c,i)=>({c,i:Math.random()})).sort((x,y)=>x.i-y.i);
+  $("#tiles").innerHTML="";
+  arr.forEach(o=>{
+    const b=document.createElement("button");b.className="tile";b.textContent=o.c;
+    b.onclick=()=>{ if(b.classList.contains("used"))return;
+      const empty=[...$("#slots").children].find(s=>!s.classList.contains("filled"));
+      if(!empty)return;
+      empty.textContent=o.c;empty.classList.add("filled");empty.dataset.s=b.dataset.s||(b.dataset.s=Math.random());
+      b.classList.add("used");
+      // 把 tile 引用存到 slot
+      empty.dataset.ti=[...$("#tiles").children].indexOf(b);
+      check();};
+    $("#tiles").appendChild(b);});
+}
+
+
+function guess(){
+  const word=[...$("#slots").children].map(s=>s.textContent).join("");
+  return word;
+}
+function check(){
+  const L=LEVELS[cur];
+  if([...$("#slots").children].every(s=>s.classList.contains("filled"))){
+    const w=guess();
+    if(w===L.a){pass();}else{hp--;renderHP();
+      if(hp<=0){fail("心都用完了");}else{
+        toast("不对哦，再想想");
+        // 抖动
+        $("#slots").animate?$("#slots").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:260}):null;
+      }
+    }
+  }
+}
+function pass(){
+  clearInterval(timer);answered=true;
+  const L=LEVELS[cur];
+  const tier=TIER[L.d];
+  const gain=10+(L.d-1)*30+left;
+  if(!S.done.includes(cur))S.done.push(cur);
+  S.best=Math.max(S.best,(S.best||0)+gain);
+  save();
+  $("#m-em").textContent="🎉";
+  $("#m-title").textContent="答对了！"+L.a;
+  $("#m-pun").innerHTML="<b>谐音小课堂：</b>"+L.why;
+  $("#m-btn").textContent = cur+1>=LEVELS.length?"查看成绩":"下一关";
+  $("#modal").classList.add("on");
+}
+function fail(msg){
+  clearInterval(timer);answered=true;
+  const L=LEVELS[cur];
+  $("#m-em").textContent="😅";
+  $("#m-title").textContent=msg+"，答案是「"+L.a+"」";
+  $("#m-pun").innerHTML="<b>谐音小课堂：</b>"+L.why;
+  $("#m-btn").textContent="再试一次";
+  $("#modal").classList.add("on");
+}
+// 提示：亮出答案的第一个未填字
+$("#btn-hint").onclick=()=>{
+  if(answered)return;
+  const L=LEVELS[cur];
+  const slots=[...$("#slots").children];
+  const w=slots.map(s=>s.textContent).join("");
+  if(w===L.a.slice(0,w.length)&&w.length<L.a.length){
+    const need=L.a[w.length];
+    const t=[...$("#tiles").children].find(b=>b.textContent===need&&!b.classList.contains("used"));
+    if(t)t.click();else{ // 字不在候选里（理论不发生），直接填
+      const s=slots[w.length];s.textContent=need;s.classList.add("filled");check();}
+  }
+};
+$("#btn-time").onclick=()=>{
+  if(answered)return;
+  left+=15;$("#t-num").textContent=left;toast("+15 秒");
+};
+$("#btn-back").onclick=()=>{clearInterval(timer);show("#play");/*stay*/;renderMap();show("#map");};
+$("#btn-start").onclick=()=>{ homeNext(); };
+$("#btn-map").onclick=()=>{renderMap();show("#map");};
+function homeNext(){
+  const next=S.done.length>=LEVELS.length?LEVELS.length-1:S.done.length;
+  loadLevel(next);show("#play");
+}
+$("#m-btn").onclick=()=>{
+  $("#modal").classList.remove("on");
+  const L=LEVELS[cur];
+  if($("#m-btn").textContent==="再试一次"){loadLevel(cur);return;}
+  if(cur+1>=LEVELS.length){
+    // 通关总结
+    $("#m-em").textContent="🏆";$("#m-title").textContent="全部通关！";
+    $("#m-pun").innerHTML=`50 关全部拿下，最终得分 <b>${S.best}</b>，谐音梗十级学者就是你！`;
+    $("#m-btn").textContent="回到首页";return;
+  }
+  loadLevel(cur+1);
+};
+// 地图
+function renderMap(){
+  const tiers=$("#tiers");tiers.innerHTML="";
+  TIER_ORDER.forEach(td=>{
+    const t=TIER[td];
+    const box=document.createElement("div");box.className="tier";
+    const idxs=LEVELS.map((L,i)=>({L,i})).filter(x=>x.L.d===td);
+    box.innerHTML=`<div class="th"><span class="badge b${td}">${t.nm}</span><span class="nm">${t.nm}</span><span class="ds">${idxs.length} 关 · 每关 ${t.time} 秒</span></div><div class="lvgrid"></div>`;
+    const g=box.querySelector(".lvgrid");
+    idxs.forEach(({L,i})=>{
+      const d=document.createElement("div");
+      const done=S.done.includes(i);
+      const unlocked=done||i===S.done.length||S.done.length>=LEVELS.length;
+      d.className="lv"+(done?" done":unlocked?"":" lock")+(i===S.done.length&&!done?" now":"");
+      d.innerHTML=`<div class="e">${done?"✅":unlocked?"🎯":"🔒"}</div>${i+1}`;
+      d.onclick=()=>{loadLevel(i);show("#play");};
+      g.appendChild(d);});
+    tiers.appendChild(box);});
+}
+// BGM：WebAudio 八音盒循环
+let ac=null,bgmOn=S.sound;
+function bgmLoop(){
+  if(!ac)return;
+  const notes=[261.63,220.00,174.61,196.00]; // C Am F G 根音
+  const step=ac.currentTime;
+  const beat=60/84;
+  for(let i=0;i<16;i++){
+    const f=notes[Math.floor(i/4)%4]*(i%8===6?1.5:1);
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type="sine";o.frequency.value=f;
+    const t=step+i*beat*0.5;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.12,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.9);
+    o.connect(g).connect(ac.destination);
+    o.start(t);o.stop(t+1);
+  }
+  setTimeout(()=>{if(bgmOn&&ac)bgmLoop();},16*beat*0.5*1000-100);
+}
+function startBGM(){
+  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==="suspended")ac.resume();
+  bgmLoop();
+}
+const bbtn=$("#bgmbtn");
+function syncBgmBtn(){bbtn.classList.toggle("off",!bgmOn);bbtn.textContent=bgmOn?"🎵":"🔇";}
+syncBgmBtn();
+bbtn.onclick=()=>{bgmOn=!bgmOn;S.sound=bgmOn;save();syncBgmBtn();
+  if(bgmOn){startBGM();}else if(ac){ac.suspend();}};
+document.addEventListener("pointerdown",function once(){if(bgmOn)startBGM();document.removeEventListener("pointerdown",once);},{once:true});
+document.addEventListener("visibilitychange",()=>{if(!ac)return;document.hidden?ac.suspend():(bgmOn&&ac.resume());});
+// 启动
+homeRefresh();
+
+</script>
+</body>
+</html>
