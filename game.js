@@ -1,4 +1,4 @@
-/* 谐音梗大挑战 —— 20 关 / 三档难度 / 关卡地图（原生 JS，回合制事件驱动） */
+/* 谐音梗大挑战 —— 40 关看图猜梗 / 全关卡默认解锁（原生 JS，回合制事件驱动） */
 (function () {
   "use strict";
 
@@ -105,7 +105,8 @@
   }
 
   function isUnlocked(i) {
-    return i === 0 || isCleared(i - 1) || isCleared(i);
+    /* 用户要求：默认解锁所有关卡 */
+    return true;
   }
 
   function clearedCount() {
