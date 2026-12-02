@@ -30,8 +30,6 @@
     hearts: document.getElementById("hearts"),
     progressFill: document.getElementById("progress-fill"),
     progressText: document.getElementById("progress-text"),
-    cardAImg: document.getElementById("card-a-img"),
-    cardACap: document.getElementById("card-a-cap"),
     cardBImg: document.getElementById("card-b-img"),
     cardBCap: document.getElementById("card-b-cap"),
     slots: document.getElementById("slots"),
@@ -318,8 +316,6 @@
       return { char: ch, used: false };
     });
 
-    el.cardAImg.alt = lv.setup.replace(/（.*?）/g, "");
-    el.cardACap.innerHTML = lv.setup.replace(/（(.*?)）/g, "（<em>$1</em>）");
     el.cardBImg.alt = lv.ask;
     el.cardBCap.textContent = lv.ask;
     setCardImage(lv.img);
@@ -338,15 +334,12 @@
 
   /* 图片优先用内置缓存，命中就直接显示，不用再走网络 */
   function setCardImage(url) {
-    el.cardAImg.dataset.src = url;
     el.cardBImg.dataset.src = url;
     var cached = window.IMG ? window.IMG.get(url) : "";
-    el.cardAImg.src = cached || url;
     el.cardBImg.src = cached || url;
     if (!window.IMG || cached) return;
     window.IMG.load(url).then(function (data) {
-      if (data && el.cardAImg.dataset.src === url) {
-        el.cardAImg.src = data;
+      if (data && el.cardBImg.dataset.src === url) {
         el.cardBImg.src = data;
       }
     });
