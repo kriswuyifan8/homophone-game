@@ -1,5 +1,5 @@
 // 离线缓存：核心文件缓存优先；图片缓存优先（切关即时换图，不依赖网络）
-var CACHE = "xyg-github-v2";
+var CACHE = "xyg-github-v3";
 var CORE = [
   "./", "./index.html", "./game.css", "./game.js", "./levels.js",
   "./music.js", "./pwa.js", "./imgcache.js", "./manifest.webmanifest"
