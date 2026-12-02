@@ -1,16 +1,53 @@
 {
-  "name": "谐音梗大师",
+  "id": "./",
+  "name": "谐音梗大挑战",
   "short_name": "谐音梗",
-  "description": "看图猜谐音，50关三档难度",
-  "start_url": "./index.html",
+  "description": "50 关看图猜谐音梗，从两个字猜到四个字，答错扣心、卡住有提示。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
   "orientation": "portrait",
-  "background_color": "#f5ecd9",
-  "theme_color": "#f5ecd9",
+  "background_color": "#EBC98C",
+  "theme_color": "#EBC98C",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "继续挑战",
+      "short_name": "继续",
+      "description": "直接从上次的进度开始",
+      "url": "./?play=1",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "关卡地图",
+      "short_name": "选关",
+      "description": "直接打开 50 关地图",
+      "url": "./?map=1",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }
